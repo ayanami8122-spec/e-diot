@@ -312,10 +312,11 @@ pnpm mcp:start          # 或 pnpm --filter @cyberbudget/mcp start
 
 ## 产品介绍页（单文件，离线可看）
 
-- 直接双击打开：[`docs/e-diot-showcase.html`](docs/e-diot-showcase.html)（截图已转 base64 内嵌，无需服务器）
-- 9 页汇报版：核心定位 → 运作流程/生命周期 → 已有能力 → 规划总览 → 知识库/数字人 → 情绪价值/消费建议 → 差异化 → 结论
-- 每页只讲一个结论；能力按「已上线 / 规划」标注，避免把 roadmap 写成已交付
-- 可编辑源：`apps/web/public/showcase.html` + `apps/web/public/showcase/`（修改后重新内嵌即可）
+- 直接双击打开：[`docs/e-diot-showcase.html`](docs/e-diot-showcase.html)（图片已转 base64 内嵌，无需服务器）
+- 12 页汇报版：定位 → 六个痛点 → 解法总览 → 核心逻辑（听懂 / 记完之后）→ 信任 → 现有界面 → 技术框架 → 技术点 → 对比 → 过程与经验 → 现场体验
+- 每页只讲一个结论；只写已上线的能力，roadmap 不写进正文
+- 可编辑源：`apps/web/public/showcase.html` + `apps/web/public/showcase/`
+- 改完重新内嵌：`node scripts/build-showcase.mjs`（读源文件 → 生成 `docs/e-diot-showcase.html`）
 
 ## P4b 已完成的内容（知识库：Milvus + 推理 sidecar）
 
