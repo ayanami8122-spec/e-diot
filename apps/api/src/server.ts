@@ -21,6 +21,7 @@ import { registerDb } from "./plugins/db.js";
 import { authRoutes } from "./routes/auth.js";
 import { budgetRoutes } from "./routes/budget.js";
 import { chatRoutes } from "./routes/chat.js";
+import { ttsRoutes } from "./routes/tts.js";
 import { memoryRoutes } from "./routes/memories.js";
 import { startProactiveScheduler } from "./services/proactive.js";
 import { userRoutes } from "./routes/users.js";
@@ -107,6 +108,7 @@ export function buildServer(
   app.register(userRoutes, { prefix: "/api/v1" });
   app.register(budgetRoutes, { prefix: "/api/v1" });
   app.register(chatRoutes, { prefix: "/api/v1" });
+  app.register(ttsRoutes, { prefix: "/api/v1" });
   app.register(memoryRoutes, { prefix: "/api/v1" });
   startProactiveScheduler(app, config.app.env);
 

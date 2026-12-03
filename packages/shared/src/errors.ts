@@ -35,7 +35,8 @@ export type AppErrorCode =
   | "CHAT_SESSION_NOT_FOUND"
   // 上游依赖
   | "UPSTREAM_LLM_ERROR"
-  | "UPSTREAM_INFERENCE_ERROR";
+  | "UPSTREAM_INFERENCE_ERROR"
+  | "TTS_UNAVAILABLE";
 
 const STATUS_BY_CODE: Record<AppErrorCode, number> = {
   BAD_REQUEST: 400,
@@ -57,6 +58,7 @@ const STATUS_BY_CODE: Record<AppErrorCode, number> = {
   CHAT_SESSION_NOT_FOUND: 404,
   UPSTREAM_LLM_ERROR: 502,
   UPSTREAM_INFERENCE_ERROR: 502,
+  TTS_UNAVAILABLE: 503,
 };
 
 const CODE_BY_STATUS: Partial<Record<number, AppErrorCode>> = {

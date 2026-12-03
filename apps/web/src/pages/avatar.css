@@ -79,6 +79,19 @@
   height: 100%;
 }
 
+/* Live2D 画布：铺满舞台，和占位图共用同一个定位 */
+.avatar-live2d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.avatar-live2d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
 .avatar-stage-foot {
   position: relative;
   z-index: 2;

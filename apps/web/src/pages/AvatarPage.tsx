@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { api } from "../api/client.js";
 import type { CitationItem } from "../api/types.js";
+import { Live2DStage } from "./Live2DStage.js";
 import "./avatar.css";
 
 type AvatarStatus = "idle" | "thinking" | "talking";
@@ -21,12 +22,11 @@ const STATUS_LABEL: Record<AvatarStatus, string> = {
 const QUICK_PROMPTS = ["今天午饭花了 38", "这个月还剩多少预算", "怎么才能少花点"];
 
 /**
- * 数字人原型页。
+ * 数字人页。
  *
- * 现在接的是「浏览器语音 + 现有 /api/v1/chat」：
  * - 对话：走我们的记账 Agent，预算 / 记忆 / 知识库引用都能回来；
- * - 语音：先用 Web Speech API，后续换成 Edge/Azure TTS；
- * - 形象：SVG 占位，后续把 <AvatarFigure> 换成 Live2D / VRM 渲染层即可。
+ * - 语音：浏览器 Web Speech（本机中文音色），说话时由 Live2DStage 驱动口型；
+ * - 形象：Live2D（models 在 public/live2d），加载失败自动回退 SVG 占位。
  */
 export function AvatarPage({ active }: { readonly active: boolean }) {
   const [turns, setTurns] = useState<readonly Turn[]>([]);
@@ -35,24 +35,102 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
   const [status, setStatus] = useState<AvatarStatus>("idle");
   const [ttsOn, setTtsOn] = useState(true);
   const [error, setError] = useState("");
+  const [live2d, setLive2d] = useState(true);
   const sessionRef = useRef<string | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const speakingRef = useRef(false);
+  /** 语音播放时的实时音量（0–1），给 Live2D 做口型 */
+  const levelRef = useRef(0);
+  const audioRef = useRef<{ ctx: AudioContext; stop: () => void } | null>(null);
 
   useEffect(() => {
     if (!active && typeof window !== "undefined") {
-      window.speechSynthesis?.cancel();
+      stopSpeech();
       speakingRef.current = false;
       setStatus("idle");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
+
+  useEffect(() => () => stopSpeech(), []);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [turns, busy]);
 
-  function speak(text: string): void {
+  function stopSpeech(): void {
+    audioRef.current?.stop();
+    audioRef.current = null;
+    levelRef.current = 0;
+    window.speechSynthesis?.cancel();
+  }
+
+  /** 播放后端的 wav，同时用 AnalyserNode 算音量，驱动 Live2D 口型 */
+  async function playWav(blob: Blob): Promise<void> {
+    const Ctor = window.AudioContext;
+    const ctx: AudioContext = audioRef.current?.ctx ?? new Ctor();
+    if (ctx.state === "suspended") await ctx.resume();
+    const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    source.connect(analyser);
+    analyser.connect(ctx.destination);
+    const data = new Uint8Array(analyser.fftSize);
+    let raf = 0;
+    const pump = (): void => {
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 1) {
+        const v = ((data[i] ?? 128) - 128) / 128;
+        sum += v * v;
+      }
+      levelRef.current = Math.min(1, Math.sqrt(sum / data.length) * 4);
+      raf = requestAnimationFrame(pump);
+    };
+    await new Promise<void>((resolve) => {
+      source.onended = () => {
+        cancelAnimationFrame(raf);
+        levelRef.current = 0;
+        resolve();
+      };
+      audioRef.current = {
+        ctx,
+        stop: () => {
+          try {
+            source.stop();
+          } catch {
+            /* 已经停了 */
+          }
+          cancelAnimationFrame(raf);
+        },
+      };
+      source.start();
+      pump();
+    });
+  }
+
+  async function speak(text: string): Promise<void> {
+    const plain = toSpeechText(text);
+    stopSpeech();
+    if (plain === "") {
+      setStatus("idle");
+      return;
+    }
+    setStatus("talking");
+    try {
+      const blob = await api.tts(plain);
+      await playWav(blob);
+      setStatus("idle");
+    } catch {
+      // 后端 TTS 不可用（没装 Piper / 合成失败）时回退浏览器语音
+      speakWithBrowser(plain);
+    }
+  }
+
+  function speakWithBrowser(text: string): void {
     const synth: SpeechSynthesis | undefined =
       typeof window === "undefined" ? undefined : window.speechSynthesis;
     if (synth === undefined) {
@@ -61,26 +139,34 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
       return;
     }
     synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "zh-CN";
-    utterance.rate = 1.02;
-    utterance.pitch = 1;
-    const voices = synth.getVoices();
-    const zh = voices.find((voice) => voice.lang.toLowerCase().startsWith("zh"));
-    if (zh !== undefined) utterance.voice = zh;
-    utterance.onstart = () => {
-      speakingRef.current = true;
-      setStatus("talking");
+    const voice = pickChineseVoice(synth.getVoices());
+    const sentences = splitSentences(text);
+    speakingRef.current = true;
+    setStatus("talking");
+
+    let index = 0;
+    const speakNext = (): void => {
+      if (!speakingRef.current || index >= sentences.length) {
+        speakingRef.current = false;
+        setStatus("idle");
+        return;
+      }
+      const sentence = sentences[index];
+      index += 1;
+      const utterance = new SpeechSynthesisUtterance(sentence);
+      utterance.lang = "zh-CN";
+      if (voice !== undefined) utterance.voice = voice;
+      // 一句一调：语速在 0.94–1.02 之间轻微浮动，避免整段一个调子
+      utterance.rate = 0.94 + ((index * 7) % 4) * 0.025;
+      utterance.pitch = 1.02 + ((index * 5) % 3) * 0.015;
+      utterance.onend = () => globalThis.setTimeout(speakNext, 220);
+      utterance.onerror = () => {
+        speakingRef.current = false;
+        setStatus("idle");
+      };
+      synth.speak(utterance);
     };
-    utterance.onend = () => {
-      speakingRef.current = false;
-      setStatus("idle");
-    };
-    utterance.onerror = () => {
-      speakingRef.current = false;
-      setStatus("idle");
-    };
-    synth.speak(utterance);
+    speakNext();
   }
 
   async function send(text: string): Promise<void> {
@@ -99,7 +185,7 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
         { role: "assistant", text: reply.response, citations: reply.citations },
       ]);
       setBusy(false);
-      if (ttsOn) speak(reply.response);
+      if (ttsOn) void speak(reply.response);
       else setStatus("idle");
     } catch (err) {
       setBusy(false);
@@ -115,7 +201,7 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
           <p className="avatar-eyebrow">E-DIOT · AVATAR LAB</p>
           <h1>数字人 · 记账助手</h1>
           <p className="avatar-sub">
-            对话和语音已经接上；形象是占位，后续把左图换成 Live2D / VRM 即可。
+            对话、语音、形象已经接上：说一句，它记下来、念出来，嘴也跟着动。
           </p>
         </div>
         <div className="avatar-head-actions">
@@ -134,10 +220,16 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
 
       <div className="avatar-layout">
         <section className={`avatar-stage ${status}`} aria-label="数字人形象">
-          <AvatarFigure />
+          {live2d ? (
+            <Live2DStage status={status} levelRef={levelRef} onFail={() => setLive2d(false)} />
+          ) : (
+            <AvatarFigure />
+          )}
           <div className="avatar-stage-foot">
             <span className="avatar-badge">{STATUS_LABEL[status]}</span>
-            <span className="avatar-hint">原型形象 · 可替换为 Live2D</span>
+            <span className="avatar-hint">
+              {live2d ? "Niziiro Mao · Live2D" : "原型形象 · Live2D 不可用"}
+            </span>
           </div>
         </section>
 
@@ -197,7 +289,7 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
             </button>
           </form>
           <p className="avatar-footnote">
-            语音先用浏览器 Web Speech；形象渲染层预留了 Live2D / VRM 接口。
+            语音：本机神经 TTS（Piper 中文），不可用时回退浏览器语音；Live2D 加载失败会退回占位形象。
           </p>
         </section>
       </div>
@@ -208,6 +300,50 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
 function turnCountLabel(count: number): string {
   return count === 0 ? "还没开始" : `${String(count)} 条`;
 }
+
+/** 挑中文音色：Yaoyao 比 Huihui 自然，优先；其次 Xiaoxiao / Xiaoyi；都没有就用第一个 zh 音色 */
+function pickChineseVoice(voices: readonly SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+  const zh = voices.filter((voice) => voice.lang.toLowerCase().startsWith("zh"));
+  for (const name of ["Yaoyao", "Xiaoxiao", "Xiaoyi", "Huihui"]) {
+    const hit = zh.find((voice) => voice.name.includes(name));
+    if (hit !== undefined) return hit;
+  }
+  return zh[0];
+}
+
+/** 去掉 emoji、markdown 和「～」，这些读出来很出戏 */
+function toSpeechText(text: string): string {
+  return text
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
+    .replace(/^\s*[-*•]\s*/gm, "")
+    .replace(/^\s*\d+[.、)]\s*/gm, "")
+    .replace(/[*_`#>]/g, "")
+    .replace(/[～~]/g, "，")
+    .replace(/\s*\n+\s*/g, "。")
+    .replace(/([。，、；：])\1+/g, "$1")
+    .replace(/\s+/g, " ")
+    .replace(/^[，。；、\s]+/, "")
+    .trim();
+}
+
+/** 按中文标点切句；太短的句子并到下一句，免得一顿一顿 */
+function splitSentences(text: string): string[] {
+  const parts = text
+    .split(/(?<=[。！？!?；;])/)
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
+  const out: string[] = [];
+  for (const part of parts) {
+    const last = out[out.length - 1];
+    if (last !== undefined && last.length < 6) {
+      out[out.length - 1] = last + part;
+    } else {
+      out.push(part);
+    }
+  }
+  return out.length > 0 ? out : [text];
+}
+
 
 function AvatarFigure() {
   return (

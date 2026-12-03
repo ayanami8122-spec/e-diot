@@ -127,8 +127,25 @@ async function request<T>(path: string, options: ApiOptions = {}): Promise<T> {
   }
 }
 
-export const api = {
-  login: (account: string, password: string) =>
+/** 二进制接口（目前只有 TTS）：401 时同样先刷新一次再重试 */
+async function requestBinary(path: string, body: unknown): Promise<Blob> {
+  for (let attempt = 0; ; attempt += 1) {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (token !== "") headers["Authorization"] = `Bearer ${token}`;
+    const response = await fetch(`/api/v1${path}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    });
+    if (response.status === 401 && attempt === 0 && token !== "" && refreshToken !== "") {
+      if (await refreshSession()) continue;
+    }
+    if (!response.ok) throw new ApiError(`HTTP ${response.status}`, response.status);
+    return response.blob();
+  }
+}
+
+export const api = {  login: (account: string, password: string) =>
     request<TokenResponse>("/auth/login", { method: "POST", body: { account, password } }),
   register: (body: { username: string; phone_num?: string; email?: string; password: string }) =>
     request<TokenResponse>("/auth/register", { method: "POST", body }),
@@ -207,6 +224,8 @@ export const api = {
     request<{ deleted: string }>(`/chat/sessions/${sessionId}`, { method: "DELETE" }),
   chat: (message: string, sessionId: string | null) =>
     request<ChatResponse>("/chat", { method: "POST", body: { message, session_id: sessionId } }),
+  /** 本机神经 TTS：返回 wav 二进制，失败时调用方回退浏览器语音 */
+  tts: (text: string) => requestBinary("/tts", { text }),
   agentBudget: (userInput: string) =>
     request<BudgetResponse>("/budget/agent", { method: "POST", body: { user_input: userInput } }),
   manualBudget: (categories: { category: string; monthly_limit: number }[]) =>
