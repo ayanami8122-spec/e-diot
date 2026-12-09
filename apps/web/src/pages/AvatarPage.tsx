@@ -154,17 +154,23 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
       return;
     }
     setStatus("talking");
+    const gender = activeModel.voice;
+    // Natori 是男声：本机 MeloTTS 只有女声，直接用浏览器中文男声（Kangkang / Yunxi…）
+    if (gender === "male") {
+      await speakWithBrowser(plain, "male");
+      return;
+    }
     try {
       const blob = await api.tts(plain);
       await playWav(blob);
       setStatus("idle");
     } catch {
-      // 后端 TTS 不可用（没装 Piper / 合成失败）时回退浏览器语音
-      speakWithBrowser(plain);
+      // 后端 TTS 不可用时回退浏览器语音
+      await speakWithBrowser(plain, "female");
     }
   }
 
-  function speakWithBrowser(text: string): void {
+  async function speakWithBrowser(text: string, gender: "female" | "male"): Promise<void> {
     const synth: SpeechSynthesis | undefined =
       typeof window === "undefined" ? undefined : window.speechSynthesis;
     if (synth === undefined) {
@@ -173,7 +179,11 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
       return;
     }
     synth.cancel();
-    const voice = pickChineseVoice(synth.getVoices());
+    // Edge/Chrome 首次 getVoices() 可能返回空数组，等 voiceschanged 或 1 秒
+    const voices = await loadVoices(synth);
+    const voice = pickChineseVoice(voices, gender);
+    // 调试/验收用：页面上能看出当前实际选中的音色
+    document.documentElement.dataset.avatarVoice = `${gender}:${voice?.name ?? "default"}`;
     const sentences = splitSentences(text);
     speakingRef.current = true;
     setStatus("talking");
@@ -190,9 +200,10 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
       const utterance = new SpeechSynthesisUtterance(sentence);
       utterance.lang = "zh-CN";
       if (voice !== undefined) utterance.voice = voice;
-      // 一句一调：语速在 0.94–1.02 之间轻微浮动，避免整段一个调子
-      utterance.rate = 0.94 + ((index * 7) % 4) * 0.025;
-      utterance.pitch = 1.02 + ((index * 5) % 3) * 0.015;
+      // 一句一调：语速在 0.92–1.02 之间轻微浮动，避免整段一个调子
+      utterance.rate = (gender === "male" ? 0.92 : 0.94) + ((index * 7) % 4) * 0.025;
+      utterance.pitch =
+        gender === "male" ? 0.88 + ((index * 5) % 3) * 0.01 : 1.02 + ((index * 5) % 3) * 0.015;
       utterance.onend = () => globalThis.setTimeout(speakNext, 220);
       utterance.onerror = () => {
         speakingRef.current = false;
@@ -353,7 +364,8 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
             </button>
           </form>
           <p className="avatar-footnote">
-            语音：本机神经 TTS（MeloTTS 中文），不可用时回退浏览器语音；Live2D
+            语音：Mao 用本机 MeloTTS 女声；Natori
+            用浏览器中文男声（Kangkang）；不可用时回退默认语音。Live2D 加载失败会退回占位形象。
             加载失败会退回占位形象。
           </p>
         </section>
@@ -367,11 +379,33 @@ function turnCountLabel(count: number): string {
 }
 
 /** 挑中文音色：Yaoyao 比 Huihui 自然，优先；其次 Xiaoxiao / Xiaoyi；都没有就用第一个 zh 音色 */
+/** 等浏览器把音色列表加载出来；首次 getVoices() 可能是空数组 */
+function loadVoices(synth: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> {
+  const current = synth.getVoices();
+  if (current.length > 0) return Promise.resolve(current);
+  return new Promise((resolve) => {
+    const timer = globalThis.setTimeout(() => {
+      synth.onvoiceschanged = null;
+      resolve(synth.getVoices());
+    }, 1000);
+    synth.onvoiceschanged = () => {
+      globalThis.clearTimeout(timer);
+      synth.onvoiceschanged = null;
+      resolve(synth.getVoices());
+    };
+  });
+}
+
 function pickChineseVoice(
   voices: readonly SpeechSynthesisVoice[],
+  gender: "female" | "male",
 ): SpeechSynthesisVoice | undefined {
   const zh = voices.filter((voice) => voice.lang.toLowerCase().startsWith("zh"));
-  for (const name of ["Yaoyao", "Xiaoxiao", "Xiaoyi", "Huihui"]) {
+  const preferred =
+    gender === "male"
+      ? ["Kangkang", "Yunxi", "Yunyang", "Yunjian", "Yunye", "Male"]
+      : ["Yaoyao", "Xiaoxiao", "Xiaoyi", "Huihui", "Female"];
+  for (const name of preferred) {
     const hit = zh.find((voice) => voice.name.includes(name));
     if (hit !== undefined) return hit;
   }

@@ -3,7 +3,7 @@
  *
  * 只保留「VTuber 式、上半身、正面」的官方样例模型：
  * - Niziiro Mao (PRO)：半身，正面，细节最完整；
- * - Shizuku：上半身，正面，经典坐姿模型。
+ * - Jin Natori：上半身，正面，商业游戏级精度。
  * 两者都在 Live2D Free Material License 下使用，来源与许可见
  * `public/live2d/LICENSES.md`。
  */
@@ -27,6 +27,8 @@ export interface AvatarModel {
   readonly calm?: boolean;
   /** 页面上的来源标注 */
   readonly credit: string;
+  /** 语音性别：Mao 女声，Natori 男声 */
+  readonly voice: "female" | "male";
 }
 
 export const DEFAULT_AVATAR_MODEL: AvatarModel = {
@@ -38,6 +40,7 @@ export const DEFAULT_AVATAR_MODEL: AvatarModel = {
   offsetY: 6,
   mouthParam: "ParamA",
   credit: "Live2D 官方样例 · Free Material License",
+  voice: "female",
 };
 
 export const AVATAR_MODELS: readonly AvatarModel[] = [
@@ -51,6 +54,7 @@ export const AVATAR_MODELS: readonly AvatarModel[] = [
     offsetY: 0,
     mouthParam: "ParamMouthOpenY",
     credit: "Live2D 官方样例 · Free Material License",
+    voice: "male",
   },
 ];
 
