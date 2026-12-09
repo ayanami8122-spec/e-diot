@@ -43,15 +43,14 @@ export const DEFAULT_AVATAR_MODEL: AvatarModel = {
 export const AVATAR_MODELS: readonly AvatarModel[] = [
   DEFAULT_AVATAR_MODEL,
   {
-    id: "elaina",
-    name: "Elaina",
-    label: "伊蕾娜",
-    url: "/live2d/elaina/LSS.model3.json",
-    fit: 0.95,
+    id: "natori",
+    name: "Natori",
+    label: "执事",
+    url: "/live2d/natori/Natori.model3.json",
+    fit: 1.8,
     offsetY: 0,
     mouthParam: "ParamMouthOpenY",
-    calm: true,
-    credit: "同人模型 · 仅非商业",
+    credit: "Live2D 官方样例 · Free Material License",
   },
 ];
 
