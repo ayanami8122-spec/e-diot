@@ -8,22 +8,21 @@ import { z } from "zod";
 import { AppError } from "@cyberbudget/shared";
 
 /**
- * 本机神经 TTS（sherpa-onnx + MeloTTS 中文）。
+ * 本机 TTS：MeloTTS（女声，快）+ Kokoro v1.1-zh（男声，质量优先）。
  *
- * 浏览器自带的 Web Speech 只有三支 2010 年代的 SAPI 音色；Piper 的中文音素化
- * 依赖 espeak-ng，会在词中间莫名停顿。这里换用 MeloTTS（ONNX，CPU 可跑）。
- *
- * 模型加载要 4–5 秒，所以常驻一个 Python 子进程按行收发 JSON，进程内只加载一次。
+ * 两个模型都跑在同一个常驻 Python worker 里；MeloTTS 走 model.onnx，
+ * Kokoro 走 model.int8.onnx，请求里用 engine + sid 选择。
  * 任何一步失败都返回 503 + TTS_UNAVAILABLE，前端回退浏览器语音。
  */
 const ttsRequestSchema = z.object({
   text: z.string().min(1).max(600),
+  voice: z.enum(["female", "male"]).default("female"),
 });
 
 const CACHE_LIMIT = 40;
 const cache = new Map<string, Buffer>();
 const cacheDir = join(process.cwd(), ".cache", "tts");
-const REQUEST_TIMEOUT_MS = 25_000;
+const REQUEST_TIMEOUT_MS = 30_000;
 
 interface WorkerRequest {
   readonly resolve: () => void;
@@ -36,11 +35,19 @@ let workerStdout = "";
 let seq = 0;
 const pending = new Map<number, WorkerRequest>();
 
-function paths(): { python: string; script: string; modelDir: string } {
+function paths(): {
+  python: string;
+  script: string;
+  meloDir: string;
+  kokoroDir: string;
+  maleSid: number;
+} {
   return {
     python: process.env.TTS_PYTHON ?? "",
     script: process.env.TTS_SCRIPT ?? "",
-    modelDir: process.env.TTS_MODEL_DIR ?? "",
+    meloDir: process.env.TTS_MODEL_DIR ?? "",
+    kokoroDir: process.env.TTS_KOKORO_MODEL_DIR ?? "",
+    maleSid: Number(process.env.TTS_MALE_SID ?? "59"),
   };
 }
 
@@ -72,8 +79,10 @@ function handleLine(line: string): void {
 
 function ensureWorker(): ChildProcessWithoutNullStreams {
   if (worker !== null && worker.exitCode === null) return worker;
-  const { python, script, modelDir } = paths();
-  const child = spawn(python, [script, "--serve", "--model-dir", modelDir], { windowsHide: true });
+  const { python, script, meloDir, kokoroDir } = paths();
+  const args = [script, "--serve", "--melo-dir", meloDir];
+  if (kokoroDir !== "") args.push("--kokoro-dir", kokoroDir);
+  const child = spawn(python, args, { windowsHide: true });
   child.stdout.setEncoding("utf8");
   child.stdout.on("data", (chunk: string) => {
     workerStdout += chunk;
@@ -85,6 +94,7 @@ function ensureWorker(): ChildProcessWithoutNullStreams {
   child.stderr.on("data", (chunk: string) => {
     // sherpa-onnx 会往 stderr 打提示；真报错时要能看见，所以只过滤已知噪音
     if (chunk.includes("offline-tts-vits-model-config")) return;
+    if (chunk.includes("offline-tts-kokoro-model-config")) return;
     console.warn("[tts]", chunk.trim().slice(0, 400));
   });
   child.on("exit", () => {
@@ -95,8 +105,16 @@ function ensureWorker(): ChildProcessWithoutNullStreams {
   return child;
 }
 
-async function synthesize(text: string): Promise<Buffer> {
-  const hit = cache.get(text);
+async function synthesize(text: string, voice: "female" | "male"): Promise<Buffer> {
+  const { kokoroDir, maleSid } = paths();
+  const engine = voice === "male" ? "kokoro" : "melo";
+  if (engine === "kokoro" && kokoroDir === "") {
+    throw new Error("Kokoro 模型未配置");
+  }
+  const sid = voice === "male" ? maleSid : 0;
+  const cacheKey = `${voice}:${text}`;
+
+  const hit = cache.get(cacheKey);
   if (hit !== undefined) return hit;
 
   await mkdir(cacheDir, { recursive: true });
@@ -114,14 +132,23 @@ async function synthesize(text: string): Promise<Buffer> {
         reject(new Error("TTS 超时"));
       }, REQUEST_TIMEOUT_MS);
       pending.set(id, { resolve, reject, timer });
-      child.stdin.write(`${JSON.stringify({ id, text, out: wavPath })}\n`);
+      child.stdin.write(
+        `${JSON.stringify({
+          id,
+          text,
+          out: wavPath,
+          engine,
+          sid,
+          speed: voice === "male" ? 0.95 : 0.88,
+        })}\n`,
+      );
     });
     const wav = await readFile(wavPath);
     if (cache.size >= CACHE_LIMIT) {
       const oldest = cache.keys().next().value;
       if (oldest !== undefined) cache.delete(oldest);
     }
-    cache.set(text, wav);
+    cache.set(cacheKey, wav);
     return wav;
   } finally {
     await unlink(wavPath).catch(() => undefined);
@@ -129,8 +156,8 @@ async function synthesize(text: string): Promise<Buffer> {
 }
 
 export const ttsRoutes: FastifyPluginAsyncZod = async (app) => {
-  // 启动就把模型拉起来：模型加载 4–5 秒，不该算在第一次说话上
-  if (paths().script !== "") {
+  // 启动就把模型拉起来：两个模型加载约 7 秒，不该算在第一次说话上
+  if (paths().script !== "" && paths().meloDir !== "") {
     try {
       ensureWorker();
     } catch (err) {
@@ -142,13 +169,16 @@ export const ttsRoutes: FastifyPluginAsyncZod = async (app) => {
     "/tts",
     { preHandler: app.authenticate, schema: { body: ttsRequestSchema } },
     async (request, reply) => {
-      const { python, script, modelDir } = paths();
-      if (python === "" || script === "" || modelDir === "") {
+      const { python, script, meloDir } = paths();
+      if (python === "" || script === "" || meloDir === "") {
         throw new AppError("TTS_UNAVAILABLE", "本机 TTS 未配置");
       }
       try {
-        const wav = await synthesize(request.body.text);
-        return reply.header("content-type", "audio/wav").header("cache-control", "no-store").send(wav);
+        const wav = await synthesize(request.body.text, request.body.voice);
+        return reply
+          .header("content-type", "audio/wav")
+          .header("cache-control", "no-store")
+          .send(wav);
       } catch (err) {
         request.log.warn({ err }, "tts 合成失败");
         throw new AppError("TTS_UNAVAILABLE", "语音合成失败");

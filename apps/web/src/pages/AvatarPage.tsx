@@ -155,18 +155,13 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
     }
     setStatus("talking");
     const gender = activeModel.voice;
-    // Natori 是男声：本机 MeloTTS 只有女声，直接用浏览器中文男声（Kangkang / Yunxi…）
-    if (gender === "male") {
-      await speakWithBrowser(plain, "male");
-      return;
-    }
     try {
-      const blob = await api.tts(plain);
+      const blob = await api.tts(plain, gender);
       await playWav(blob);
       setStatus("idle");
     } catch {
-      // 后端 TTS 不可用时回退浏览器语音
-      await speakWithBrowser(plain, "female");
+      // 后端 TTS 不可用时回退浏览器语音（按性别选 Kangkang / Yaoyao 等）
+      await speakWithBrowser(plain, gender);
     }
   }
 
@@ -364,8 +359,8 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
             </button>
           </form>
           <p className="avatar-footnote">
-            语音：Mao 用本机 MeloTTS 女声；Natori
-            用浏览器中文男声（Kangkang）；不可用时回退默认语音。Live2D 加载失败会退回占位形象。
+            语音：Mao 女声用本机 MeloTTS；Natori 男声用本机
+            Kokoro（开源、离线）；失败时回退浏览器语音。 Live2D 加载失败会退回占位形象。
             加载失败会退回占位形象。
           </p>
         </section>

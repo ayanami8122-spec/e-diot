@@ -145,7 +145,8 @@ async function requestBinary(path: string, body: unknown): Promise<Blob> {
   }
 }
 
-export const api = {  login: (account: string, password: string) =>
+export const api = {
+  login: (account: string, password: string) =>
     request<TokenResponse>("/auth/login", { method: "POST", body: { account, password } }),
   register: (body: { username: string; phone_num?: string; email?: string; password: string }) =>
     request<TokenResponse>("/auth/register", { method: "POST", body }),
@@ -224,8 +225,9 @@ export const api = {  login: (account: string, password: string) =>
     request<{ deleted: string }>(`/chat/sessions/${sessionId}`, { method: "DELETE" }),
   chat: (message: string, sessionId: string | null) =>
     request<ChatResponse>("/chat", { method: "POST", body: { message, session_id: sessionId } }),
-  /** 本机神经 TTS：返回 wav 二进制，失败时调用方回退浏览器语音 */
-  tts: (text: string) => requestBinary("/tts", { text }),
+  /** 本机 TTS：按形象选女声/男声，返回 wav；失败时调用方回退浏览器语音 */
+  tts: (text: string, voice: "female" | "male" = "female") =>
+    requestBinary("/tts", { text, voice }),
   agentBudget: (userInput: string) =>
     request<BudgetResponse>("/budget/agent", { method: "POST", body: { user_input: userInput } }),
   manualBudget: (categories: { category: string; monthly_limit: number }[]) =>
