@@ -1,9 +1,11 @@
 /**
  * 数字人形象目录。
  *
- * 全部为 Live2D 官方样例模型（Free Material License），来源与许可见
- * `public/live2d/LICENSES.md`。模型文件放在 `public/live2d/<id>/`，
- * `url` 指向各自的 `.model3.json`。
+ * 只保留「VTuber 式、上半身、正面」的官方样例模型：
+ * - Niziiro Mao (PRO)：半身，正面，细节最完整；
+ * - Shizuku：上半身，正面，经典坐姿模型。
+ * 两者都在 Live2D Free Material License 下使用，来源与许可见
+ * `public/live2d/LICENSES.md`。
  */
 
 export interface AvatarModel {
@@ -36,22 +38,13 @@ export const DEFAULT_AVATAR_MODEL: AvatarModel = {
 export const AVATAR_MODELS: readonly AvatarModel[] = [
   DEFAULT_AVATAR_MODEL,
   {
-    id: "hiyori",
-    name: "Hiyori",
-    label: "元气",
-    url: "/live2d/hiyori/Hiyori.model3.json",
-    fit: 1.45,
+    id: "shizuku",
+    name: "Shizuku",
+    label: "紫发",
+    url: "/live2d/shizuku/shizuku.model3.json",
+    fit: 0.95,
     offsetY: 0,
-    mouthParam: "ParamMouthOpenY",
-  },
-  {
-    id: "rice",
-    name: "Rice",
-    label: "书卷",
-    url: "/live2d/rice/Rice.model3.json",
-    fit: 1.2,
-    offsetY: -6,
-    offsetX: -105,
+    mouthParam: "PARAM_MOUTH_OPEN_Y",
   },
 ];
 

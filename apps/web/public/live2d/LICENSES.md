@@ -6,9 +6,13 @@
 
 | 目录 | 模型 | 作者 | 来源 |
 | --- | --- | --- | --- |
-| `mao_pro/` | Niziiro Mao (PRO) | Live2D Inc. | Live2D 官方 Sample Data |
-| `hiyori/` | Hiyori | Live2D Inc. | [CubismWebSamples](https://github.com/Live2D/CubismWebSamples/tree/develop/Samples/Resources/Hiyori) |
-| `rice/` | Rice | Live2D Inc. | [CubismWebSamples](https://github.com/Live2D/CubismWebSamples/tree/develop/Samples/Resources/Rice) |
+| `mao_pro/` | Niziiro Mao (PRO) | Live2D Inc. | [Live2D 官方 Sample Data](https://www.live2d.com/en/learn/sample/niziiro-mao/) |
+| `shizuku/` | Shizuku | Live2D Inc. | [Live2D 官方 Sample Data](https://www.live2d.com/en/learn/sample/shizuku/) |
+
+## 选型标准
+
+只保留 **VTuber 式、上半身、正面** 的模型：Mao 是半身正面，Shizuku 是上半身正面。
+Hiyori / Rice / Miara 等全身站姿模型、Mark 等低精度模型、Kei 等胸像模型已移除，避免风格和精度不一致。
 
 ## 使用范围
 
@@ -21,5 +25,5 @@
 
 - 运行时：Cubism 4 Core（`public/live2d/core/live2dcubismcore.js`）
 - 渲染：`pixi.js` 6 + `pixi-live2d-display/cubism4`
-- 口型：优先读模型 `model3.json` 的 `LipSync` 参数（Mao 用 `ParamA`，Hiyori 用 `ParamMouthOpenY`）；Rice 没有嘴部参数，只做形象展示
+- 口型：Mao 用 `ParamA`，Shizuku 用 `PARAM_MOUTH_OPEN_Y`（模型自带的 LipSync 参数）
 - 加载失败：自动回退到页面内的静态占位形象
