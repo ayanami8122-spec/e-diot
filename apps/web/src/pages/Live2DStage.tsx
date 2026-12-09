@@ -95,8 +95,9 @@ export function Live2DStage({
         model.anchor.set(0.5, 0);
 
         if (calm) {
-          // 某些模型自带待机动作/眨眼节奏很奇怪，看起来像「伪人」；
-          // calm 模式只保留我们的嘴型驱动，关掉自动眨眼、呼吸、物理和待机动作。
+          // 某些模型自带待机动作/眨眼节奏很奇怪，看起来像「伪人」。
+          // calm 模式：关掉自动眨眼、呼吸和待机动作，保留物理让头发有轻微惯性；
+          // 再用自己的慢速眨眼（4–7 秒一次）+ 极小幅度头部摆动，做到「日常勉强可动」。
           const internal = model.internalModel as unknown as {
             eyeBlink?: unknown;
             breath?: unknown;
@@ -159,9 +160,73 @@ export function Live2DStage({
         };
         Ticker.shared.add(mouthTicker);
 
+        // calm 模式：自己控制眨眼，4–7 秒一次，闭合约 0.2 秒；
+        // 不依赖框架自动眨眼，避免模型出现「一直眨眼」的伪人感。
+        let blinkTicker: ((delta: number) => void) | undefined;
+        if (calm) {
+          const eyeIds = ["ParamEyeLOpen", "ParamEyeROpen"];
+          let countdown = 4 + Math.random() * 3;
+          let elapsed = -1;
+          blinkTicker = (delta: number): void => {
+            const dt = Math.min(delta, 3) / 60;
+            if (elapsed < 0) {
+              countdown -= dt;
+              if (countdown <= 0) elapsed = 0;
+              return;
+            }
+            elapsed += dt;
+            const t = elapsed;
+            let value = 1;
+            if (t < 0.07) {
+              value = 1 - t / 0.07;
+            } else if (t < 0.11) {
+              value = 0;
+            } else if (t < 0.19) {
+              value = (t - 0.11) / 0.08;
+            } else {
+              value = 1;
+              elapsed = -1;
+              countdown = 4 + Math.random() * 3;
+            }
+            for (const id of eyeIds) {
+              try {
+                coreModel.setParameterValueById(id, value);
+              } catch {
+                /* 模型没有该参数时忽略 */
+              }
+            }
+          };
+          Ticker.shared.add(blinkTicker);
+        }
+
+        // calm 模式：极小幅度、慢速的头部/身体摆动，像「 barely alive 」而不是抖
+        let swayTicker: ((delta: number) => void) | undefined;
+        if (calm) {
+          let phase = Math.random() * Math.PI * 2;
+          swayTicker = (delta: number): void => {
+            phase += Math.min(delta, 3) / 60;
+            const values: readonly (readonly [string, number])[] = [
+              ["ParamAngleX", Math.sin(phase * 0.55) * 0.45],
+              ["ParamAngleY", Math.sin(phase * 0.37 + 1.3) * 0.3],
+              ["ParamAngleZ", Math.sin(phase * 0.47 + 0.7) * 0.2],
+              ["ParamBodyAngleX", Math.sin(phase * 0.41 + 0.2) * 0.25],
+            ];
+            for (const [id, value] of values) {
+              try {
+                coreModel.setParameterValueById(id, value);
+              } catch {
+                /* 模型没有该参数时忽略 */
+              }
+            }
+          };
+          Ticker.shared.add(swayTicker);
+        }
+
         cleanup = () => {
           observer.disconnect();
           Ticker.shared.remove(mouthTicker);
+          if (blinkTicker !== undefined) Ticker.shared.remove(blinkTicker);
+          if (swayTicker !== undefined) Ticker.shared.remove(swayTicker);
           model.destroy();
           app.destroy(true, { children: true });
         };
