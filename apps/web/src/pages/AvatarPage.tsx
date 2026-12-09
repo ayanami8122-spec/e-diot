@@ -268,7 +268,7 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
             </button>
           ))}
         </div>
-        <span className="avatar-model-credit">形象：Live2D 官方样例 · Free Material License</span>
+        <span className="avatar-model-credit">形象：{activeModel.credit}</span>
       </div>
 
       <div className="avatar-layout">
@@ -284,6 +284,7 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
               offsetY={activeModel.offsetY}
               offsetX={activeModel.offsetX}
               mouthParam={activeModel.mouthParam}
+              calm={activeModel.calm}
             />
           ) : (
             <AvatarFigure />

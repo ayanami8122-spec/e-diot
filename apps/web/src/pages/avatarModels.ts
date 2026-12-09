@@ -23,6 +23,10 @@ export interface AvatarModel {
   readonly offsetX?: number;
   /** 模型 model3.json 里 LipSync 组使用的嘴部参数；没有嘴就不传 */
   readonly mouthParam?: string;
+  /** 关闭自动眨眼 / 呼吸 / 待机动作 / 物理，避免模型出现「一直眨眼」或抖动 */
+  readonly calm?: boolean;
+  /** 页面上的来源标注 */
+  readonly credit: string;
 }
 
 export const DEFAULT_AVATAR_MODEL: AvatarModel = {
@@ -33,18 +37,21 @@ export const DEFAULT_AVATAR_MODEL: AvatarModel = {
   fit: 1.62,
   offsetY: 6,
   mouthParam: "ParamA",
+  credit: "Live2D 官方样例 · Free Material License",
 };
 
 export const AVATAR_MODELS: readonly AvatarModel[] = [
   DEFAULT_AVATAR_MODEL,
   {
-    id: "shizuku",
-    name: "Shizuku",
-    label: "紫发",
-    url: "/live2d/shizuku/shizuku.model3.json",
+    id: "elaina",
+    name: "Elaina",
+    label: "伊蕾娜",
+    url: "/live2d/elaina/LSS.model3.json",
     fit: 0.95,
     offsetY: 0,
-    mouthParam: "PARAM_MOUTH_OPEN_Y",
+    mouthParam: "ParamMouthOpenY",
+    calm: true,
+    credit: "同人模型 · 仅非商业",
   },
 ];
 

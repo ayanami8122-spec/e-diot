@@ -21,6 +21,8 @@ interface Props {
   readonly offsetX?: number;
   /** model3.json 的 LipSync 参数；没有嘴的模型不传 */
   readonly mouthParam?: string;
+  /** 关闭自动眨眼 / 呼吸 / 待机动作 / 物理，避免「一直眨眼」或抖动 */
+  readonly calm?: boolean;
 }
 
 /**
@@ -40,6 +42,7 @@ export function Live2DStage({
   offsetY,
   offsetX = 0,
   mouthParam,
+  calm = false,
 }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const statusRef = useRef<StageStatus>(status);
@@ -90,6 +93,22 @@ export function Live2DStage({
         app.stage.addChild(model);
         // 顶部对齐、放大到「半身」，头在上三分之一，脚自然裁掉
         model.anchor.set(0.5, 0);
+
+        if (calm) {
+          // 某些模型自带待机动作/眨眼节奏很奇怪，看起来像「伪人」；
+          // calm 模式只保留我们的嘴型驱动，关掉自动眨眼、呼吸、物理和待机动作。
+          const internal = model.internalModel as unknown as {
+            eyeBlink?: unknown;
+            breath?: unknown;
+            physics?: unknown;
+            motionManager: { stopAllMotions: () => void; groups: { idle: string } };
+          };
+          internal.eyeBlink = undefined;
+          internal.breath = undefined;
+          internal.physics = undefined;
+          internal.motionManager.stopAllMotions();
+          internal.motionManager.groups.idle = "";
+        }
 
         const applyLayout = (): void => {
           const w = app.renderer.width / app.renderer.resolution;
@@ -158,7 +177,7 @@ export function Live2DStage({
       disposed = true;
       cleanup?.();
     };
-  }, [modelUrl, fit, offsetX, offsetY, mouthParam]);
+  }, [modelUrl, fit, offsetX, offsetY, mouthParam, calm]);
 
   return <div className="avatar-live2d" ref={hostRef} />;
 }
