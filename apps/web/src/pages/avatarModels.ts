@@ -45,15 +45,6 @@ export const AVATAR_MODELS: readonly AvatarModel[] = [
     mouthParam: "ParamMouthOpenY",
   },
   {
-    id: "mark",
-    name: "Mark",
-    label: "男生",
-    url: "/live2d/mark/Mark.model3.json",
-    fit: 1.2,
-    offsetY: 0,
-    mouthParam: "ParamMouthOpenY",
-  },
-  {
     id: "rice",
     name: "Rice",
     label: "书卷",
