@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { api } from "../api/client.js";
 import type { CitationItem } from "../api/types.js";
+import { AVATAR_MODELS, DEFAULT_AVATAR_MODEL, isAvatarModelId } from "./avatarModels.js";
 import { Live2DStage } from "./Live2DStage.js";
 import "./avatar.css";
 
@@ -21,6 +22,20 @@ const STATUS_LABEL: Record<AvatarStatus, string> = {
 
 const QUICK_PROMPTS = ["今天午饭花了 38", "这个月还剩多少预算", "怎么才能少花点"];
 
+/** 初始形象：URL 参数 > 本地记忆 > 默认 Mao */
+function initialModelId(): string {
+  if (typeof window === "undefined") return DEFAULT_AVATAR_MODEL.id;
+  const fromQuery = new URLSearchParams(window.location.search).get("model");
+  if (fromQuery !== null && isAvatarModelId(fromQuery)) return fromQuery;
+  try {
+    const saved = window.localStorage.getItem("cb_avatar_model");
+    if (saved !== null && isAvatarModelId(saved)) return saved;
+  } catch {
+    /* 隐私模式 / 禁用存储时忽略 */
+  }
+  return DEFAULT_AVATAR_MODEL.id;
+}
+
 /**
  * 数字人页。
  *
@@ -36,8 +51,11 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
   const [ttsOn, setTtsOn] = useState(true);
   const [error, setError] = useState("");
   const [live2d, setLive2d] = useState(true);
+  const [modelId, setModelId] = useState(initialModelId);
   const sessionRef = useRef<string | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+
+  const activeModel = AVATAR_MODELS.find((model) => model.id === modelId) ?? DEFAULT_AVATAR_MODEL;
 
   const speakingRef = useRef(false);
   /** 语音播放时的实时音量（0–1），给 Live2D 做口型 */
@@ -50,7 +68,6 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
       speakingRef.current = false;
       setStatus("idle");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
   useEffect(() => () => stopSpeech(), []);
@@ -64,6 +81,23 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
     audioRef.current = null;
     levelRef.current = 0;
     window.speechSynthesis?.cancel();
+  }
+
+  /** 切换形象：停掉当前语音、记住选择，并把 model 写进 URL 方便分享 */
+  function chooseModel(id: string): void {
+    if (id === modelId) return;
+    stopSpeech();
+    setStatus("idle");
+    setModelId(id);
+    setLive2d(true);
+    try {
+      window.localStorage.setItem("cb_avatar_model", id);
+      const url = new URL(window.location.href);
+      url.searchParams.set("model", id);
+      window.history.replaceState(null, "", url);
+    } catch {
+      /* 隐私模式 / 禁用存储时忽略 */
+    }
   }
 
   /** 播放后端的 wav，同时用 AnalyserNode 算音量，驱动 Live2D 口型 */
@@ -218,17 +252,46 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
         </div>
       </header>
 
+      <div className="avatar-toolbar">
+        <div className="avatar-models" role="group" aria-label="选择数字人形象">
+          <span>形象</span>
+          {AVATAR_MODELS.map((model) => (
+            <button
+              key={model.id}
+              type="button"
+              className={`avatar-model${model.id === activeModel.id ? " on" : ""}`}
+              aria-pressed={model.id === activeModel.id}
+              onClick={() => chooseModel(model.id)}
+            >
+              {model.label}
+              <small>{model.name}</small>
+            </button>
+          ))}
+        </div>
+        <span className="avatar-model-credit">形象：Live2D 官方样例 · Free Material License</span>
+      </div>
+
       <div className="avatar-layout">
         <section className={`avatar-stage ${status}`} aria-label="数字人形象">
           {live2d ? (
-            <Live2DStage status={status} levelRef={levelRef} onFail={() => setLive2d(false)} />
+            <Live2DStage
+              key={activeModel.id}
+              status={status}
+              levelRef={levelRef}
+              onFail={() => setLive2d(false)}
+              modelUrl={activeModel.url}
+              fit={activeModel.fit}
+              offsetY={activeModel.offsetY}
+              offsetX={activeModel.offsetX}
+              mouthParam={activeModel.mouthParam}
+            />
           ) : (
             <AvatarFigure />
           )}
           <div className="avatar-stage-foot">
             <span className="avatar-badge">{STATUS_LABEL[status]}</span>
             <span className="avatar-hint">
-              {live2d ? "Niziiro Mao · Live2D" : "原型形象 · Live2D 不可用"}
+              {live2d ? `${activeModel.name} · Live2D` : "原型形象 · Live2D 不可用"}
             </span>
           </div>
         </section>
@@ -289,7 +352,8 @@ export function AvatarPage({ active }: { readonly active: boolean }) {
             </button>
           </form>
           <p className="avatar-footnote">
-            语音：本机神经 TTS（Piper 中文），不可用时回退浏览器语音；Live2D 加载失败会退回占位形象。
+            语音：本机神经 TTS（MeloTTS 中文），不可用时回退浏览器语音；Live2D
+            加载失败会退回占位形象。
           </p>
         </section>
       </div>
@@ -302,7 +366,9 @@ function turnCountLabel(count: number): string {
 }
 
 /** 挑中文音色：Yaoyao 比 Huihui 自然，优先；其次 Xiaoxiao / Xiaoyi；都没有就用第一个 zh 音色 */
-function pickChineseVoice(voices: readonly SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+function pickChineseVoice(
+  voices: readonly SpeechSynthesisVoice[],
+): SpeechSynthesisVoice | undefined {
   const zh = voices.filter((voice) => voice.lang.toLowerCase().startsWith("zh"));
   for (const name of ["Yaoyao", "Xiaoxiao", "Xiaoyi", "Huihui"]) {
     const hit = zh.find((voice) => voice.name.includes(name));
@@ -313,17 +379,21 @@ function pickChineseVoice(voices: readonly SpeechSynthesisVoice[]): SpeechSynthe
 
 /** 去掉 emoji、markdown 和「～」，这些读出来很出戏 */
 function toSpeechText(text: string): string {
-  return text
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
-    .replace(/^\s*[-*•]\s*/gm, "")
-    .replace(/^\s*\d+[.、)]\s*/gm, "")
-    .replace(/[*_`#>]/g, "")
-    .replace(/[～~]/g, "，")
-    .replace(/\s*\n+\s*/g, "。")
-    .replace(/([。，、；：])\1+/g, "$1")
-    .replace(/\s+/g, " ")
-    .replace(/^[，。；、\s]+/, "")
-    .trim();
+  return (
+    text
+      // 说明：变体选择符（FE0F）不需要单独处理，但放在字符类里会被规则误判为组合字符
+      // eslint-disable-next-line no-misleading-character-class
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
+      .replace(/^\s*[-*•]\s*/gm, "")
+      .replace(/^\s*\d+[.、)]\s*/gm, "")
+      .replace(/[*_`#>]/g, "")
+      .replace(/[～~]/g, "，")
+      .replace(/\s*\n+\s*/g, "。")
+      .replace(/([。，、；：])\1+/g, "$1")
+      .replace(/\s+/g, " ")
+      .replace(/^[，。；、\s]+/, "")
+      .trim()
+  );
 }
 
 /** 按中文标点切句；太短的句子并到下一句，免得一顿一顿 */
@@ -344,7 +414,6 @@ function splitSentences(text: string): string[] {
   return out.length > 0 ? out : [text];
 }
 
-
 function AvatarFigure() {
   return (
     <svg className="avatar-figure" viewBox="0 0 360 440" role="img" aria-label="数字人原型">
@@ -363,10 +432,7 @@ function AvatarFigure() {
       <ellipse cx="180" cy="392" rx="92" ry="16" fill="#0f1310" opacity="0.55" />
 
       <g className="avatar-breathe">
-        <path
-          d="M78 440c0-84 44-128 102-128s102 44 102 128Z"
-          fill="url(#avatar-jacket)"
-        />
+        <path d="M78 440c0-84 44-128 102-128s102 44 102 128Z" fill="url(#avatar-jacket)" />
         <path d="M150 312l30 38 30-38 16 12-46 58-46-58Z" fill="#c9f26b" opacity="0.85" />
 
         <ellipse cx="180" cy="230" rx="18" ry="20" fill="#e9c6a8" />

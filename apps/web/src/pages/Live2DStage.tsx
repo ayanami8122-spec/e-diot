@@ -5,16 +5,22 @@ import "./avatar.css";
 
 type StageStatus = "idle" | "thinking" | "talking";
 
-const MODEL_URL = "/live2d/mao_pro/runtime/mao_pro.model3.json";
-/** 模型自带的唇形参数（model3.json 的 LipSync 组） */
-const MOUTH_PARAM = "ParamA";
-
 interface Props {
   readonly status: StageStatus;
   /** 真实语音的音量（0–1）；有值就按它张嘴，没有就用程序化包络 */
   readonly levelRef?: MutableRefObject<number>;
   /** 加载失败或 WebGL 不可用时回调，由外层决定是否回退到 SVG 占位 */
   readonly onFail: () => void;
+  /** 模型 model3.json 的 URL */
+  readonly modelUrl: string;
+  /** 相对容器高度的放大倍数，越大越「半身」 */
+  readonly fit: number;
+  /** 模型顶部偏移（px） */
+  readonly offsetY: number;
+  /** 模型水平偏移（px） */
+  readonly offsetX?: number;
+  /** model3.json 的 LipSync 参数；没有嘴的模型不传 */
+  readonly mouthParam?: string;
 }
 
 /**
@@ -25,7 +31,16 @@ interface Props {
  * - Cubism Core 由 index.html 的 <script> 提供，pixi 与渲染库都用动态 import，
  *   任何一个失败都不会把整个页面带崩。
  */
-export function Live2DStage({ status, levelRef, onFail }: Props) {
+export function Live2DStage({
+  status,
+  levelRef,
+  onFail,
+  modelUrl,
+  fit,
+  offsetY,
+  offsetX = 0,
+  mouthParam,
+}: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const statusRef = useRef<StageStatus>(status);
   const failRef = useRef(onFail);
@@ -63,9 +78,9 @@ export function Live2DStage({ status, levelRef, onFail }: Props) {
           autoDensity: true,
           resolution: Math.min(2, globalThis.devicePixelRatio ?? 1),
         });
-        host.appendChild(app.view as HTMLCanvasElement);
+        host.appendChild(app.view);
 
-        const model = await Live2DModel.from(MODEL_URL, { autoInteract: false });
+        const model = await Live2DModel.from(modelUrl, { autoInteract: false });
         if (disposed) {
           model.destroy();
           app.destroy(true, { children: true });
@@ -76,27 +91,26 @@ export function Live2DStage({ status, levelRef, onFail }: Props) {
         // 顶部对齐、放大到「半身」，头在上三分之一，脚自然裁掉
         model.anchor.set(0.5, 0);
 
-        // 以模型画布高度为基准放大 1.62 倍，取上半身
-        const fit = (): void => {
+        const applyLayout = (): void => {
           const w = app.renderer.width / app.renderer.resolution;
           const h = app.renderer.height / app.renderer.resolution;
           const rawH = model.internalModel.height || model.height;
-          const scale = rawH > 0 ? (h / rawH) * 1.62 : 0.06;
+          const scale = rawH > 0 ? (h / rawH) * fit : 0.06;
           model.scale.set(scale, scale);
-          model.x = w / 2;
-          model.y = 6;
+          model.x = w / 2 + offsetX;
+          model.y = offsetY;
         };
-        fit();
+        applyLayout();
 
         const observer = new ResizeObserver(() => {
           const box = host.getBoundingClientRect();
           if (box.width === 0 || box.height === 0) return;
           app.renderer.resize(box.width, box.height);
-          fit();
+          applyLayout();
         });
         observer.observe(host);
 
-        // 说话时按音量包络张嘴（浏览器 TTS 拿不到音频流，只能程序化）
+        // 说话时按音量包络张嘴；浏览器 TTS 拿不到音频流，只能程序化
         const coreModel = model.internalModel.coreModel as unknown as {
           setParameterValueById: (id: string, value: number) => void;
         };
@@ -112,12 +126,16 @@ export function Live2DStage({ status, levelRef, onFail }: Props) {
           const open = Math.max(0, Math.sin(phase * 13.5));
           const amp = 0.55 + 0.45 * Math.sin(phase * 2.3);
           const procedural = Math.min(1, open ** 1.4 * amp + 0.08);
-          const envelope = talking ? Math.min(1, Math.max(level * 1.6, level > 0.01 ? 0 : procedural)) : 0;
+          const envelope = talking
+            ? Math.min(1, Math.max(level * 1.6, level > 0.01 ? 0 : procedural))
+            : 0;
           mouth += (envelope - mouth) * 0.35;
-          try {
-            coreModel.setParameterValueById(MOUTH_PARAM, mouth);
-          } catch {
-            /* 模型没有该参数时忽略 */
+          if (mouthParam !== undefined) {
+            try {
+              coreModel.setParameterValueById(mouthParam, mouth);
+            } catch {
+              /* 模型没有该参数时忽略 */
+            }
           }
         };
         Ticker.shared.add(mouthTicker);
@@ -140,7 +158,7 @@ export function Live2DStage({ status, levelRef, onFail }: Props) {
       disposed = true;
       cleanup?.();
     };
-  }, []);
+  }, [modelUrl, fit, offsetX, offsetY, mouthParam]);
 
   return <div className="avatar-live2d" ref={hostRef} />;
 }

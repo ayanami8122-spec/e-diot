@@ -35,6 +35,77 @@
   color: #6c6f69;
 }
 
+.avatar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.avatar-models {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.avatar-models > span {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #8b9189;
+}
+
+.avatar-model {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #e2dccd;
+  background: #f7f4ea;
+  color: #3a3e3d;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.avatar-model small {
+  font-family: var(--mono, monospace);
+  font-size: 10px;
+  font-weight: 400;
+  color: #8b9189;
+}
+
+.avatar-model:hover {
+  border-color: #b9c98a;
+  background: #fffdf6;
+}
+
+.avatar-model.on {
+  background: #1e2223;
+  border-color: #1e2223;
+  color: #f7f4ea;
+}
+
+.avatar-model.on small {
+  color: rgba(247, 244, 234, 0.6);
+}
+
+.avatar-model:focus-visible {
+  outline: 2px solid #96c53c;
+  outline-offset: 2px;
+}
+
+.avatar-model-credit {
+  font-size: 11px;
+  color: #8b9189;
+}
+
 .avatar-tts {
   border: 1px solid #d8d2c4;
   background: #fff;
@@ -64,8 +135,7 @@
   min-height: 540px;
   border-radius: 24px;
   background:
-    radial-gradient(80% 60% at 50% 0%, rgba(201, 242, 107, 0.18), transparent 65%),
-    #1c211d;
+    radial-gradient(80% 60% at 50% 0%, rgba(201, 242, 107, 0.18), transparent 65%), #1c211d;
   overflow: hidden;
   display: flex;
   flex-direction: column;
