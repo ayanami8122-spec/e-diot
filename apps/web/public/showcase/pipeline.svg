@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="440" viewBox="0 0 1680 440" role="img" aria-label="一句话到一笔账的流水线">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#1E2223"/>
+  </marker>
+  <marker id="arrow-lime" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#7FA82E"/>
+  </marker>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6C6F69"/>
+  </marker>
+  <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
+    <circle cx="5" cy="5" r="3" fill="#6C6F69"/>
+  </marker>
+</defs>
+<rect x="0" y="168" width="230" height="128" rx="10" fill="#FBF8F0" stroke="#1E2223" stroke-width="1.6" opacity="1.0"/>
+<rect x="0" y="168" width="230" height="5" rx="2.5" fill="#7FA82E"/>
+<text x="22" y="210" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="26" font-weight="800" fill="#1E2223" text-anchor="start" opacity="1.0">你说</text>
+<text x="22" y="246" font-family="'Bahnschrift','DIN Alternate','Microsoft YaHei',sans-serif" font-size="17" font-weight="400" fill="#6C6F69" text-anchor="start" opacity="1.0">一句话</text>
+<text x="22" y="274" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="400" fill="#6C6F69" text-anchor="start" opacity="1.0">不用选分类</text>
+<rect x="266" y="168" width="230" height="128" rx="10" fill="#FFFFFF" stroke="#1E2223" stroke-width="1.6" opacity="1.0"/>
+<rect x="266" y="168" width="230" height="5" rx="2.5" fill="#C9F26B"/>
+<text x="288" y="210" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="26" font-weight="800" fill="#1E2223" text-anchor="start" opacity="1.0">① 解析</text>
+<text x="288" y="244" font-family="'Bahnschrift','DIN Alternate','Microsoft YaHei',sans-serif" font-size="16" font-weight="400" fill="#6C6F69" text-anchor="start" opacity="1.0">parseIntent</text>
+<text x="288" y="274" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="400" fill="#3A3E3D" text-anchor="start" opacity="1.0">5 类意图 → JSON</text>
+<rect x="532" y="168" width="230" height="128" rx="10" fill="#FFFFFF" stroke="#1E2223" stroke-width="1.6" opacity="1.0"/>
+<rect x="532" y="168" width="230" height="5" rx="2.5" fill="#C9F26B"/>
+<text x="554" y="210" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="26" font-weight="800" fill="#1E2223" text-anchor="start" opacity="1.0">② 写账</text>
+<text x="554" y="244" font-family="'Bahnschrift','DIN Alternate','Microsoft YaHei',sans-serif" font-size="16" font-weight="400" fill="#6C6F69" text-anchor="start" opacity="1.0">writeTransaction</text>
+<text x="554" y="274" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="400" fill="#3A3E3D" text-anchor="start" opacity="1.0">金额 / 分类 / 原话</text>
+<rect x="798" y="168" width="230" height="128" rx="10" fill="#FFFFFF" stroke="#1E2223" stroke-width="1.6" opacity="1.0"/>
+<rect x="798" y="168" width="230" height="5" rx="2.5" fill="#C9F26B"/>
+<text x="820" y="210" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="26" font-weight="800" fill="#1E2223" text-anchor="start" opacity="1.0">③ 算预算</text>
+<text x="820" y="244" font-family="'Bahnschrift','DIN Alternate','Microsoft YaHei',sans-serif" font-size="16" font-weight="400" fill="#6C6F69" text-anchor="start" opacity="1.0">checkBudget</text>
+<text x="820" y="274" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="400" fill="#3A3E3D" text-anchor="start" opacity="1.0">本月已花 + 分类额度</text>
+<rect x="1064" y="168" width="230" height="128" rx="10" fill="#FFFFFF" stroke="#1E2223" stroke-width="1.6" opacity="1.0"/>
+<rect x="1064" y="168" width="230" height="5" rx="2.5" fill="#C9F26B"/>
+<text x="1086" y="210" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="26" font-weight="800" fill="#1E2223" text-anchor="start" opacity="1.0">④ 生成</text>
+<text x="1086" y="244" font-family="'Bahnschrift','DIN Alternate','Microsoft YaHei',sans-serif" font-size="16" font-weight="400" fill="#6C6F69" text-anchor="start" opacity="1.0">generateResponse</text>
+<text x="1086" y="274" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="400" fill="#3A3E3D" text-anchor="start" opacity="1.0">正常回复 · 超支建议</text>
+<rect x="1330" y="168" width="230" height="128" rx="10" fill="#FBF8F0" stroke="#1E2223" stroke-width="1.6" opacity="1.0"/>
+<rect x="1330" y="168" width="230" height="5" rx="2.5" fill="#7FA82E"/>
+<text x="1352" y="210" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="26" font-weight="800" fill="#1E2223" text-anchor="start" opacity="1.0">⑤ 回话</text>
+<text x="1352" y="244" font-family="'Bahnschrift','DIN Alternate','Microsoft YaHei',sans-serif" font-size="16" font-weight="400" fill="#6C6F69" text-anchor="start" opacity="1.0">文字 / 语音 / 数字人</text>
+<line x1="236" y1="232.0" x2="258" y2="232.0" stroke="#7FA82E" stroke-width="2.4" marker-end="url(#arrow-lime)"/>
+<line x1="502" y1="232.0" x2="524" y2="232.0" stroke="#7FA82E" stroke-width="2.4" marker-end="url(#arrow-lime)"/>
+<line x1="768" y1="232.0" x2="790" y2="232.0" stroke="#7FA82E" stroke-width="2.4" marker-end="url(#arrow-lime)"/>
+<line x1="1034" y1="232.0" x2="1056" y2="232.0" stroke="#7FA82E" stroke-width="2.4" marker-end="url(#arrow-lime)"/>
+<line x1="1300" y1="232.0" x2="1322" y2="232.0" stroke="#7FA82E" stroke-width="2.4" marker-end="url(#arrow-lime)"/>
+<rect x="1006" y="26" width="360" height="96" rx="10" fill="#F2ECDE" stroke="#6C6F69" stroke-width="1.2" stroke-dasharray="6 5" opacity="1.0"/>
+<text x="1026" y="58" font-family="'Bahnschrift','DIN Alternate','Microsoft YaHei',sans-serif" font-size="17" font-weight="400" fill="#6C6F69" text-anchor="start" letter-spacing="1.5" opacity="1.0">每轮按需注入</text>
+<text x="1026" y="88" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="18" font-weight="600" fill="#1E2223" text-anchor="start" opacity="1.0">人格 · 记忆 · 知识 top3</text>
+<text x="1026" y="112" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="17" font-weight="400" fill="#3A3E3D" text-anchor="start" opacity="1.0">最近 12 条会话历史</text>
+<path d="M 1186 122 L 1186 158" fill="none" stroke="#6C6F69" stroke-width="1.2" stroke-dasharray="5 5" marker-end="url(#arrow-muted)"/>
+<line x1="115.0" y1="300" x2="115.0" y2="324" stroke="rgba(30,34,35,0.22)" stroke-width="1.0"/>
+<text x="115.0" y="348" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" font-weight="400" fill="#B6503A" text-anchor="middle" opacity="1.0">解析失败 → 不写库</text>
+<line x1="381.0" y1="300" x2="381.0" y2="324" stroke="rgba(30,34,35,0.22)" stroke-width="1.0"/>
+<text x="381.0" y="348" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" font-weight="400" fill="#6C6F69" text-anchor="middle" opacity="1.0">原话一起存，随时能对</text>
+<line x1="647.0" y1="300" x2="647.0" y2="324" stroke="rgba(30,34,35,0.22)" stroke-width="1.0"/>
+<text x="647.0" y="348" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" font-weight="400" fill="#6C6F69" text-anchor="middle" opacity="1.0">50 / 80 / 100% 才提醒</text>
+<line x1="913.0" y1="300" x2="913.0" y2="324" stroke="rgba(30,34,35,0.22)" stroke-width="1.0"/>
+<text x="913.0" y="348" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" font-weight="400" fill="#6C6F69" text-anchor="middle" opacity="1.0">LLM 失败 → 兜底文案</text>
+<line x1="1179.0" y1="300" x2="1179.0" y2="324" stroke="rgba(30,34,35,0.22)" stroke-width="1.0"/>
+<text x="1179.0" y="348" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" font-weight="400" fill="#6C6F69" text-anchor="middle" opacity="1.0">TTS 失败 → 浏览器语音</text>
+<text x="0" y="404" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="18" font-weight="400" fill="#6C6F69" text-anchor="start" opacity="1.0">另一条路径：设分类预算 → writeBudget → 回复，不经过 ②③；其它意图先过 ③ 再回话。</text>
+</svg>

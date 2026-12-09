@@ -1,5 +1,8 @@
 # E-diot 汇报 HTML · 设计交接说明
 
+> **2026-12-07 更新**：本文件是 v7（8 页、不含数字人）的历史交接，已不适用于当前版本。
+> 当前为 12 页、含数字人；页面结构、讲稿与数据口径见 `docs/showcase-notes.md`。
+
 > 用途：把这份说明直接交给 GPT / 设计类 AI，让它重做或迭代视觉。
 > 当前文件：`apps/web/public/showcase.html`（在线：http://127.0.0.1:8000/showcase.html）
 > 离线单文件：`docs/e-diot-showcase.html`（图片已内嵌，约 1.1 MB）

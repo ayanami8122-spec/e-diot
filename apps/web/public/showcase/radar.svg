@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="590" viewBox="0 0 600 590" role="img" aria-label="六维能力对比雷达图">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#1E2223"/>
+  </marker>
+  <marker id="arrow-lime" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#7FA82E"/>
+  </marker>
+  <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6C6F69"/>
+  </marker>
+  <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
+    <circle cx="5" cy="5" r="3" fill="#6C6F69"/>
+  </marker>
+</defs>
+<polygon points="300.0,226.0 331.2,244.0 331.2,280.0 300.0,298.0 268.8,280.0 268.8,244.0" fill="none" stroke="rgba(30,34,35,0.12)" stroke-width="1"/>
+<polygon points="300.0,190.0 362.4,226.0 362.4,298.0 300.0,334.0 237.6,298.0 237.6,226.0" fill="none" stroke="rgba(30,34,35,0.12)" stroke-width="1"/>
+<polygon points="300.0,154.0 393.5,208.0 393.5,316.0 300.0,370.0 206.5,316.0 206.5,208.0" fill="none" stroke="rgba(30,34,35,0.12)" stroke-width="1"/>
+<polygon points="300.0,118.0 424.7,190.0 424.7,334.0 300.0,406.0 175.3,334.0 175.3,190.0" fill="none" stroke="rgba(30,34,35,0.12)" stroke-width="1"/>
+<polygon points="300.0,82.0 455.9,172.0 455.9,352.0 300.0,442.0 144.1,352.0 144.1,172.0" fill="none" stroke="rgba(30,34,35,0.12)" stroke-width="1"/>
+<line x1="300" y1="262" x2="300.0" y2="82.0" stroke="rgba(30,34,35,0.12)" stroke-width="1.0"/>
+<line x1="300" y1="262" x2="455.88457268119896" y2="172.0" stroke="rgba(30,34,35,0.12)" stroke-width="1.0"/>
+<line x1="300" y1="262" x2="455.88457268119896" y2="352.0" stroke="rgba(30,34,35,0.12)" stroke-width="1.0"/>
+<line x1="300" y1="262" x2="300.0" y2="442.0" stroke="rgba(30,34,35,0.12)" stroke-width="1.0"/>
+<line x1="300" y1="262" x2="144.11542731880104" y2="352.0" stroke="rgba(30,34,35,0.12)" stroke-width="1.0"/>
+<line x1="300" y1="262" x2="144.11542731880104" y2="172.0" stroke="rgba(30,34,35,0.12)" stroke-width="1.0"/>
+<text x="300.0" y="36.0" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="18" font-weight="700" fill="#1E2223" text-anchor="middle" opacity="1.0">记录成本</text>
+<text x="495.7217412552832" y="155.0" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="18" font-weight="700" fill="#1E2223" text-anchor="start" opacity="1.0">账本结构</text>
+<text x="495.7217412552832" y="381.0" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="18" font-weight="700" fill="#1E2223" text-anchor="start" opacity="1.0">预算联动</text>
+<text x="300.0" y="494.0" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="18" font-weight="700" fill="#1E2223" text-anchor="middle" opacity="1.0">主动提醒</text>
+<text x="104.27825874471685" y="381.0" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="18" font-weight="700" fill="#1E2223" text-anchor="end" opacity="1.0">记忆可控</text>
+<text x="104.27825874471688" y="154.99999999999997" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="18" font-weight="700" fill="#1E2223" text-anchor="end" opacity="1.0">语音与形象</text>
+<polygon points="300.0,190.0 455.9,172.0 393.5,316.0 300.0,334.0 268.8,280.0 268.8,244.0" fill="rgba(108,111,105,0.05)" stroke="#6C6F69" stroke-width="2.2" stroke-dasharray="6 5"/>
+<polygon points="300.0,154.0 331.2,244.0 331.2,280.0 300.0,298.0 206.5,316.0 237.6,226.0" fill="rgba(182,80,58,0.05)" stroke="#B6503A" stroke-width="2.2" stroke-dasharray="2 4"/>
+<polygon points="300.0,82.0 424.7,190.0 455.9,352.0 300.0,406.0 144.1,352.0 175.3,190.0" fill="rgba(150,197,60,0.24)" stroke="#7FA82E" stroke-width="2.2"/>
+<circle cx="300.0" cy="82.0" r="4.2" fill="#7FA82E" stroke="none" stroke-width="0"/>
+<circle cx="424.70765814495917" cy="190.0" r="4.2" fill="#7FA82E" stroke="none" stroke-width="0"/>
+<circle cx="455.88457268119896" cy="352.0" r="4.2" fill="#7FA82E" stroke="none" stroke-width="0"/>
+<circle cx="300.0" cy="406.0" r="4.2" fill="#7FA82E" stroke="none" stroke-width="0"/>
+<circle cx="144.11542731880104" cy="352.0" r="4.2" fill="#7FA82E" stroke="none" stroke-width="0"/>
+<circle cx="175.29234185504083" cy="190.0" r="4.2" fill="#7FA82E" stroke="none" stroke-width="0"/>
+<line x1="34" y1="552" x2="64" y2="552" stroke="#7FA82E" stroke-width="3"/>
+<text x="74" y="558" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" font-weight="400" fill="#3A3E3D" text-anchor="start" opacity="1.0">E-DIOT</text>
+<line x1="216" y1="552" x2="246" y2="552" stroke="#6C6F69" stroke-width="3" stroke-dasharray="5 4"/>
+<text x="256" y="558" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" font-weight="400" fill="#3A3E3D" text-anchor="start" opacity="1.0">传统记账 App</text>
+<line x1="398" y1="552" x2="428" y2="552" stroke="#B6503A" stroke-width="3" stroke-dasharray="2 3"/>
+<text x="438" y="558" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="16" font-weight="400" fill="#3A3E3D" text-anchor="start" opacity="1.0">通用 AI 助手</text>
+</svg>
