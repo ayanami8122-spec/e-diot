@@ -1288,6 +1288,78 @@
         gap: 24px;
       }
 
+      /* --- 12 经验与反思 --- */
+      .review-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--num);
+        font-size: 19px;
+        letter-spacing: 0.16em;
+        color: var(--lime-deep);
+      }
+      .review-label::before {
+        content: "";
+        width: 32px;
+        height: 1px;
+        background: currentColor;
+      }
+      .review-label.reflect {
+        color: var(--clay);
+      }
+      .point.risk .n {
+        color: var(--clay);
+      }
+      .review-slide .split {
+        align-items: start;
+      }
+      .review-slide .split .text {
+        justify-content: flex-start;
+        padding-top: 58px;
+      }
+
+      /* --- 13 组员分工 --- */
+      .team-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 34px 48px;
+        margin-top: 30px;
+      }
+      .member {
+        border-top: 1px solid var(--ink);
+        padding-top: 15px;
+      }
+      .member .m-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .member .mno {
+        font-family: var(--num);
+        font-size: 18px;
+        letter-spacing: 0.14em;
+        color: var(--clay);
+      }
+      .member .role {
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--lime-deep);
+      }
+      .member h3 {
+        margin-top: 10px;
+        font-size: 40px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .member p {
+        margin-top: 8px;
+        font-size: 22px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
     </style>
   </head>
   <body>
@@ -1315,7 +1387,7 @@
           </div>
           <div class="foot">
             <span>JiBar · 记伴 · 一句话记账的 AI 生活伙伴</span>
-            <span class="pageno">01 / 13</span>
+            <span class="pageno">01 / 14</span>
           </div>
         </div>
       </section>
@@ -1363,7 +1435,7 @@
         </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">02 / 13</span>
+          <span class="pageno">02 / 14</span>
         </div>
       </section>
 
@@ -1420,7 +1492,7 @@
         </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">03 / 13</span>
+          <span class="pageno">03 / 14</span>
         </div>
       </section>
 
@@ -1466,7 +1538,7 @@
         </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">04 / 13</span>
+          <span class="pageno">04 / 14</span>
         </div>
       </section>
 
@@ -1523,7 +1595,7 @@
         </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">05 / 13</span>
+          <span class="pageno">05 / 14</span>
         </div>
       </section>
 
@@ -1580,7 +1652,7 @@
         </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">06 / 13</span>
+          <span class="pageno">06 / 14</span>
         </div>
       </section>
 
@@ -1630,7 +1702,7 @@
         </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">07 / 13</span>
+          <span class="pageno">07 / 14</span>
         </div>
       </section>
 
@@ -1680,7 +1752,7 @@
         </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">08 / 13</span>
+          <span class="pageno">08 / 14</span>
         </div>
       </section>
 
@@ -1730,7 +1802,7 @@
         </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">09 / 13</span>
+          <span class="pageno">09 / 14</span>
         </div>
       </section>
 
@@ -1772,7 +1844,7 @@
         </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">10 / 13</span>
+          <span class="pageno">10 / 14</span>
         </div>
       </section>
 
@@ -1793,85 +1865,132 @@
         </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">11 / 13</span>
+          <span class="pageno">11 / 14</span>
         </div>
       </section>
 
-      <!-- 12 下一步与经验 -->
-      <section class="slide">
+      <!-- 12 经验与反思 -->
+      <section class="slide review-slide">
         <div class="top">
-          <span><b>12</b> · 下一步与经验</span>
+          <span><b>12</b> · 经验与反思</span>
           <span>做对了什么，还差什么</span>
         </div>
-        <h2 class="anim" style="font-size: 58px; margin-top: 26px">下一步，和这一程学到的。</h2>
-        <div class="split" style="grid-template-columns: 1.02fr 0.98fr; gap: 56px; margin-top: 4px">
-            <div class="text" style="padding-right: 0">
-              <div class="points" style="margin-top: 6px">
-                <div class="point anim" style="padding: 16px 0">
-                  <div class="n">01</div>
-                  <div>
-                    <h3>口径先定，再写功能</h3>
-                    <p>金额只存「分」、日界按天；定了就不返工。</p>
-                  </div>
-                </div>
-                <div class="point anim" style="padding: 16px 0">
-                  <div class="n">02</div>
-                  <div>
-                    <h3>每个依赖都留退路</h3>
-                    <p>模型、语音、知识库都可能挂；挂了降级，别让记账跟着挂。</p>
-                  </div>
-                </div>
-                <div class="point anim" style="padding: 16px 0">
-                  <div class="n">03</div>
-                  <div>
-                    <h3>按契约测，不按实现测</h3>
-                    <p>25 个文件 218 个用例；内部怎么改，用例都不用动。</p>
-                  </div>
+        <h2 class="anim" style="font-size: 58px; margin-top: 26px">把做对的留下，把没做完的写清楚。</h2>
+        <div class="split" style="grid-template-columns: 1.02fr 0.98fr; gap: 56px; margin-top: 10px">
+          <div class="text" style="padding-right: 0">
+            <div class="review-label anim">经验 · 已经跑通的</div>
+            <div class="points" style="margin-top: 10px">
+              <div class="point anim" style="padding: 16px 0">
+                <div class="n">01</div>
+                <div>
+                  <h3>先对齐契约，再分头开工</h3>
+                  <p>前端、Agent、数字人、文档四条线，先定接口与数据结构；跨模块问题交「定位、复现、建议」。</p>
                 </div>
               </div>
-            </div>
-            <div class="text" style="padding-right: 0">
-              <div class="points" style="margin-top: 6px">
-                <div class="point anim" style="padding: 16px 0">
-                  <div class="n">01</div>
-                  <div>
-                    <h3>一句话记多笔</h3>
-                    <p>「午饭 38、打车 26」一次说完，拆成两笔。</p>
-                  </div>
-                </div>
-                <div class="point anim" style="padding: 16px 0">
-                  <div class="n">02</div>
-                  <div>
-                    <h3>月度洞察与周报</h3>
-                    <p>不只告诉你花了多少，还告诉你哪儿能省。</p>
-                  </div>
-                </div>
-                <div class="point anim" style="padding: 16px 0">
-                  <div class="n">03</div>
-                  <div>
-                    <h3>开口就能记</h3>
-                    <p>数字人现在能说话，下一步能听你说。</p>
-                  </div>
+              <div class="point anim" style="padding: 16px 0">
+                <div class="n">02</div>
+                <div>
+                  <h3>口径和降级，都写进流程</h3>
+                  <p>金额只用整数「分」，预算读写放进同一事务；模型、语音、知识库都有退路，记账主路不跟着挂。</p>
                 </div>
               </div>
-              <div class="anim" style="margin-top: 8px; border: 1px dashed rgba(30,34,35,0.25); border-radius: 12px; padding: 14px 18px; color: var(--muted); font-size: 20px; letter-spacing: 0.02em">
-                分工：<b style="color: var(--ink)">　　　　</b>（前端 / 后端 / Agent / 数据，待补）
+              <div class="point anim" style="padding: 16px 0">
+                <div class="n">03</div>
+                <div>
+                  <h3>用证据验收，不靠口头</h3>
+                  <p>接口、账本、页面逐层对账；自动化测试、离线汇报、旧库兼容都能复跑。</p>
+                </div>
               </div>
             </div>
           </div>
+          <div class="text" style="padding-right: 0">
+            <div class="review-label reflect anim">反思 · 还没做到的</div>
+            <div class="points" style="margin-top: 10px">
+              <div class="point risk anim" style="padding: 16px 0">
+                <div class="n">01</div>
+                <div>
+                  <h3>展示页，一度跑在实现前面</h3>
+                  <p>9 页展示页列了 17 项能力，逐项对代码才发现：有的只停在界面层。先做差距矩阵，再排 P0/P1/P2。</p>
+                </div>
+              </div>
+              <div class="point risk anim" style="padding: 16px 0">
+                <div class="n">02</div>
+                <div>
+                  <h3>「设计完成」不等于「功能完成」</h3>
+                  <p>记忆 v2、pgvector 迁移、语音输入还在路上；知识库评测只有 10 道题，引用只出现在实时对话里。</p>
+                </div>
+              </div>
+              <div class="point risk anim" style="padding: 16px 0">
+                <div class="n">03</div>
+                <div>
+                  <h3>真实用户，还没进入验收</h3>
+                  <p>现在的判断主要来自测试数据和组内自测；下一步请同学用自己的手机记账、调预算、核余额，再按真实卡点排序。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="foot">
           <span>JiBar · 记伴</span>
-          <span class="pageno">12 / 13</span>
+          <span class="pageno">12 / 14</span>
         </div>
       </section>
 
-      <!-- 13 结尾 -->
+      <!-- 13 组员分工 -->
+      <section class="slide">
+        <div class="top">
+          <span><b>13</b> · 组员分工</span>
+          <span>第一组 · 6 人</span>
+        </div>
+        <div class="body">
+          <h2 class="anim" style="font-size: 58px">一条主路，六个人各守一段。</h2>
+          <div class="team-grid">
+            <div class="member anim">
+              <div class="m-top"><span class="mno">01</span><span class="role">组长 · 工程与 Agent</span></div>
+              <h3>张晋豪</h3>
+              <p>搭 monorepo、接口契约、CI 与评审；落 Agent 六节点、MCP，设计记忆 v2。</p>
+            </div>
+            <div class="member anim">
+              <div class="m-top"><span class="mno">02</span><span class="role">前端与交互</span></div>
+              <h3>王恒</h3>
+              <p>改版总览和账单，拆出「一览」二级结构；修移动端登录、刷新与视觉风格。</p>
+            </div>
+            <div class="member anim">
+              <div class="m-top"><span class="mno">03</span><span class="role">知识库</span></div>
+              <h3>欧震宇</h3>
+              <p>迁移旧版知识库：两路检索 + 重排；接对话、MCP 与引用，补 10 题离线评测。</p>
+            </div>
+            <div class="member anim">
+              <div class="m-top"><span class="mno">04</span><span class="role">数字人与汇报页</span></div>
+              <h3>林瀚羽</h3>
+              <p>接 Live2D、TTS 与音量口型，做三层降级；重做汇报 HTML 的结构、文案与图表。</p>
+            </div>
+            <div class="member anim">
+              <div class="m-top"><span class="mno">05</span><span class="role">账本与预算 · 验收</span></div>
+              <h3>曾泓霖</h3>
+              <p>金额统一整数「分」，预算并发用事务锁；补金额缺失追问、登录态保护与回归测试。</p>
+            </div>
+            <div class="member anim">
+              <div class="m-top"><span class="mno">06</span><span class="role">产品设计与迭代规划</span></div>
+              <h3>汪子淏</h3>
+              <p>把 9 页展示页的 17 项能力做成差距矩阵，定 P0/P1/P2；写存储选型与验收清单。</p>
+            </div>
+          </div>
+          <p class="takeaway anim">分工按四条线并行，<b>接口、代码和验收最后一起收口</b>。</p>
+        </div>
+        <div class="foot">
+          <span>JiBar · 记伴</span>
+          <span class="pageno">13 / 14</span>
+        </div>
+      </section>
+
+      <!-- 14 结尾 -->
       <section class="slide closing">
         <img class="bg" src="/showcase/p-29446768.jpg" alt="夜晚的咖啡馆" />
         <div class="shade"></div>
         <div class="copy">
           <div class="top">
-            <span><b>13</b> · 结尾</span>
+            <span><b>14</b> · 结尾</span>
             <span>JiBar · 记伴</span>
           </div>
           <div class="body">
@@ -1901,7 +2020,7 @@
           </div>
           <div class="foot">
             <span>JiBar · 记伴</span>
-            <span class="pageno">13 / 13</span>
+            <span class="pageno">14 / 14</span>
           </div>
         </div>
       </section>
