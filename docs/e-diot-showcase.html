@@ -1317,6 +1317,9 @@
         justify-content: flex-start;
         padding-top: 58px;
       }
+      .review-slide .point p {
+        font-size: 24px;
+      }
 
       /* --- 13 组员分工 --- */
       .team-grid {
@@ -1871,58 +1874,58 @@
       <section class="slide review-slide">
         <div class="top">
           <span><b>12</b> · 经验与反思</span>
-          <span>做对了什么，还差什么</span>
+          <span>做到了什么，下一步还能做什么</span>
         </div>
-        <h2 class="anim" style="font-size: 58px; margin-top: 26px">把做对的留下，把没做完的写清楚。</h2>
-        <div class="split" style="grid-template-columns: 1.02fr 0.98fr; gap: 56px; margin-top: 10px">
+        <h2 class="anim" style="font-size: 58px; margin-top: 26px">经验与反思</h2>
+        <div class="split" style="grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 10px">
           <div class="text" style="padding-right: 0">
-            <div class="review-label anim">经验 · 已经跑通的</div>
+            <div class="review-label anim">经验｜已经成功的</div>
             <div class="points" style="margin-top: 10px">
               <div class="point anim" style="padding: 16px 0">
                 <div class="n">01</div>
                 <div>
-                  <h3>先对齐契约，再分头开工</h3>
-                  <p>前端、Agent、数字人、文档四条线，先定接口与数据结构；跨模块问题交「定位、复现、建议」。</p>
+                  <h3>先分工，再开发</h3>
+                  <p>前端、Agent、数字人和文档四个部分，提前确定好接口和数据结构。遇到跨模块问题时，就能减少沟通成本，避免反复对接。</p>
                 </div>
               </div>
               <div class="point anim" style="padding: 16px 0">
                 <div class="n">02</div>
                 <div>
-                  <h3>口径和降级，都写进流程</h3>
-                  <p>金额只用整数「分」，预算读写放进同一事务；模型、语音、知识库都有退路，记账主路不跟着挂。</p>
+                  <h3>先定规则，预留退路</h3>
+                  <p>金额统一用整数「分」处理，预算读写放在同一事务中。各个功能都有备用方案，出问题时保证核心功能不受影响。</p>
                 </div>
               </div>
               <div class="point anim" style="padding: 16px 0">
                 <div class="n">03</div>
                 <div>
-                  <h3>用证据验收，不靠口头</h3>
-                  <p>接口、账本、页面逐层对账；自动化测试、离线汇报、旧库兼容都能复跑。</p>
+                  <h3>用测试证明跑通</h3>
+                  <p>从接口到账本，再到页面，逐层检查数据是否一致。自动化测试、离线汇报和旧版本数据库兼容，都可以重复验证。</p>
                 </div>
               </div>
             </div>
           </div>
           <div class="text" style="padding-right: 0">
-            <div class="review-label reflect anim">反思 · 还没做到的</div>
+            <div class="review-label reflect anim">下一步｜还能做什么</div>
             <div class="points" style="margin-top: 10px">
               <div class="point risk anim" style="padding: 16px 0">
                 <div class="n">01</div>
                 <div>
-                  <h3>展示页，一度跑在实现前面</h3>
-                  <p>9 页展示页列了 17 项能力，逐项对代码才发现：有的只停在界面层。先做差距矩阵，再排 P0/P1/P2。</p>
+                  <h3>让展示的功能真正落地</h3>
+                  <p>目前9页展示页面中列出了17项功能，部分还停留在界面展示阶段。下一步先梳理功能完成情况，再按照 P0/P1/P2 排定优先级，逐步把展示中的功能做出来。</p>
                 </div>
               </div>
               <div class="point risk anim" style="padding: 16px 0">
                 <div class="n">02</div>
                 <div>
-                  <h3>「设计完成」不等于「功能完成」</h3>
-                  <p>记忆 v2、pgvector 迁移、语音输入还在路上；知识库评测只有 10 道题，引用只出现在实时对话里。</p>
+                  <h3>补齐还没完成的功能和测试</h3>
+                  <p>继续推进记忆 V2、pgvector 迁移和语音输入；扩大知识库评测范围，完善引用功能，让它不只在实时对话中可用。</p>
                 </div>
               </div>
               <div class="point risk anim" style="padding: 16px 0">
                 <div class="n">03</div>
                 <div>
-                  <h3>真实用户，还没进入验收</h3>
-                  <p>现在的判断主要来自测试数据和组内自测；下一步请同学用自己的手机记账、调预算、核余额，再按真实卡点排序。</p>
+                  <h3>让真实用户参与测试</h3>
+                  <p>邀请同学用自己的手机实际记账、调整预算、核对余额，收集使用过程中的问题，再根据真实反馈调整功能和优化顺序。</p>
                 </div>
               </div>
             </div>
